@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ServiceIndex from '../components/ServiceIndex.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { photo } from '../lib/images';
+---
+
+<Base
+  title="Servicii Detailing Auto București — Prețuri și Pachete"
+  description="Servicii de detailing auto în București, Sector 6: polish și protecție ceramică, detailing interior, faruri, motor, ozonificare, folie PPF, colantări, retapițări, insonorizare și cursuri. Prețuri transparente."
+  ogImage={photo('polish-aripa')}
+>
+  <PageHero
+    eyebrow="Servicii"
+    title="Servicii profesionale de detailing auto"
+    lead="Transformăm fiecare automobil într-o versiune mai curată, mai strălucitoare și mai bine protejată, prin procese avansate de îngrijire și recondiționare. Indiferent de marcă sau model."
+    crumbs={[{ label: 'Servicii' }]}
+  />
+
+  <section class="section" aria-label="Lista serviciilor">
+    <div class="wrap">
+      <ServiceIndex headingLevel={2} />
+    </div>
+  </section>
+
+  <CtaBand
+    title="Nu știi ce pachet ți se potrivește?"
+    text="Trimite-ne câteva poze cu mașina pe WhatsApp sau vino la o evaluare. Îți explicăm opțiunile și primești devizul înainte de lucru."
+  />
+</Base>

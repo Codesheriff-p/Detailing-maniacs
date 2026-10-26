@@ -1,0 +1,318 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { services } from '../data/services';
+
+// When PUBLIC_FORM_ENDPOINT is set, the form POSTs there (FormData).
+// Without it, the request is sent as a pre-filled WhatsApp message to the business number.
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<form
+  class="booking"
+  data-booking
+  data-endpoint={endpoint}
+  data-whatsapp={site.contact.whatsappNumber}
+  action={endpoint || undefined}
+  method="post"
+  novalidate
+>
+  <div class="field-grid">
+    <div class="field">
+      <label for="bf-name">Nume și prenume</label>
+      <input id="bf-name" name="nume" type="text" autocomplete="name" required />
+      <p class="field-error" data-error-for="bf-name">Te rugăm să completezi numele.</p>
+    </div>
+    <div class="field">
+      <label for="bf-phone">Telefon</label>
+      <input id="bf-phone" name="telefon" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+()\s.\-]{9,}" required />
+      <p class="field-error" data-error-for="bf-phone">Introdu un număr de telefon valid.</p>
+    </div>
+    <div class="field">
+      <label for="bf-email">E-mail <span class="opt">(opțional)</span></label>
+      <input id="bf-email" name="email" type="email" autocomplete="email" />
+      <p class="field-error" data-error-for="bf-email">Adresa de e-mail nu pare corectă.</p>
+    </div>
+    <div class="field">
+      <label for="bf-date">Data dorită <span class="opt">(opțional)</span></label>
+      <input id="bf-date" name="data" type="date" min={today} />
+    </div>
+    <div class="field field--full">
+      <label for="bf-service">Serviciul dorit</label>
+      <div class="select">
+        <select id="bf-service" name="serviciu">
+          <option value="">Nu știu încă — vreau o recomandare</option>
+          {services.map((s) => <option value={s.name} data-slug={s.slug}>{s.name}</option>)}
+        </select>
+        <Icon name="chevron" />
+      </div>
+    </div>
+    <div class="field field--full">
+      <label for="bf-msg">Mesaj <span class="opt">(opțional)</span></label>
+      <textarea id="bf-msg" name="mesaj" rows="4" placeholder="Marca și modelul mașinii, starea actuală, ce îți dorești…"></textarea>
+    </div>
+  </div>
+
+  <label class="consent">
+    <input type="checkbox" name="acord" required />
+    <span>
+      Sunt de acord cu prelucrarea datelor conform{' '}
+      <a href="/politica-de-confidentialitate-gdpr/">Politicii de confidențialitate</a>.
+    </span>
+  </label>
+  <p class="field-error" data-error-for="consent">Este nevoie de acordul tău pentru a te putea contacta.</p>
+
+  <!-- Honeypot for bots -->
+  <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <div class="booking-actions">
+    <button type="submit" class="btn btn--block">
+      {endpoint ? 'Trimite cererea' : 'Trimite cererea pe WhatsApp'}
+      <Icon name={endpoint ? 'arrow' : 'whatsapp'} />
+    </button>
+    <p class="booking-hint">
+      {
+        endpoint
+          ? 'Te contactăm pentru confirmarea programării.'
+          : 'Se deschide WhatsApp cu cererea completată — tu doar apeși „Trimite”.'
+      }
+      Preferi telefonul? <a href={site.contact.phoneHref} class="num">{site.contact.phoneDisplay}</a>
+    </p>
+  </div>
+
+  <p class="booking-status" role="status" aria-live="polite" data-status></p>
+</form>
+
+<style>
+  .booking {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .field-grid {
+    display: grid;
+    gap: 1.1rem 1.25rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  label {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    width: 100%;
+    min-height: 3.1rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--text);
+    font-size: 1rem;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .dark input:not([type='checkbox']),
+  .dark select,
+  .dark textarea {
+    background: var(--ink-3);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 7rem;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--text);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 25%, transparent);
+  }
+
+  .is-invalid {
+    border-color: var(--red) !important;
+  }
+
+  .select {
+    position: relative;
+  }
+
+  select {
+    appearance: none;
+    padding-right: 2.5rem;
+  }
+
+  .select :global(svg) {
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--muted);
+  }
+
+  .field-error {
+    display: none;
+    font-size: 0.85rem;
+    color: var(--red-ink);
+  }
+
+  .dark .field-error {
+    color: #ff6b70;
+  }
+
+  .field-error.is-shown {
+    display: block;
+  }
+
+  .consent {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.925rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .consent input {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.15rem;
+    accent-color: var(--red);
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .booking-hint {
+    margin-top: 0.85rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .booking-status:empty {
+    display: none;
+  }
+
+  .booking-status {
+    padding: 1rem 1.1rem;
+    border-left: 3px solid var(--red);
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    font-weight: 500;
+  }
+
+  @media (min-width: 640px) {
+    .field-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .field--full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-booking]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const endpoint = form.dataset.endpoint;
+    const consent = form.querySelector<HTMLInputElement>('input[name="acord"]')!;
+
+    // Pre-select a service when arriving from a service page (/contact/?serviciu=slug).
+    const slug = new URLSearchParams(location.search).get('serviciu');
+    if (slug) {
+      const opt = form.querySelector<HTMLOptionElement>(`option[data-slug="${CSS.escape(slug)}"]`);
+      if (opt) opt.selected = true;
+    }
+
+    const showError = (key: string, on: boolean) =>
+      form.querySelector(`[data-error-for="${key}"]`)?.classList.toggle('is-shown', on);
+
+    const validate = () => {
+      let firstInvalid: HTMLElement | null = null;
+      form.querySelectorAll<HTMLInputElement>('input[id], textarea[id]').forEach((el) => {
+        const bad = !el.checkValidity();
+        el.classList.toggle('is-invalid', bad);
+        el.setAttribute('aria-invalid', String(bad));
+        showError(el.id, bad);
+        if (bad && !firstInvalid) firstInvalid = el;
+      });
+      showError('consent', !consent.checked);
+      if (!consent.checked && !firstInvalid) firstInvalid = consent;
+      (firstInvalid as HTMLElement | null)?.focus();
+      return !firstInvalid;
+    };
+
+    form.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.classList.contains('is-invalid') && el.checkValidity()) {
+        el.classList.remove('is-invalid');
+        el.setAttribute('aria-invalid', 'false');
+        showError(el.id, false);
+      }
+      if (el === consent && consent.checked) showError('consent', false);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+      const data = new FormData(form);
+      if (data.get('_gotcha')) return;
+
+      if (!endpoint) {
+        const lines = [
+          'Bună ziua! Aș dori o programare la Detailing Maniacs.',
+          `Nume: ${data.get('nume')}`,
+          `Telefon: ${data.get('telefon')}`,
+          data.get('email') && `E-mail: ${data.get('email')}`,
+          data.get('serviciu') && `Serviciu: ${data.get('serviciu')}`,
+          data.get('data') && `Data dorită: ${String(data.get('data')).split('-').reverse().join('.')}`,
+          data.get('mesaj') && `Mesaj: ${data.get('mesaj')}`,
+        ].filter(Boolean);
+        const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
+        window.open(url, '_blank', 'noopener');
+        status.textContent = 'Am deschis WhatsApp cu cererea ta. Dacă nu s-a deschis, scrie-ne direct la 0738 368 842.';
+        return;
+      }
+
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      btn.disabled = true;
+      status.textContent = 'Se trimite…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        status.textContent = 'Mulțumim! Am primit cererea și te contactăm în curând pentru confirmare.';
+      } catch {
+        status.textContent = 'Cererea nu a putut fi trimisă. Te rugăm să ne suni la 0738 368 842 sau să ne scrii pe WhatsApp.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+</script>

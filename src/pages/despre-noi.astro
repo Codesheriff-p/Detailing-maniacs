@@ -1,0 +1,191 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Reviews from '../components/Reviews.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../data/site';
+import { photo } from '../lib/images';
+
+const values = [
+  { t: 'Calitate consecventă', d: 'Aceleași standarde la fiecare mașină, indiferent de marcă sau de pachetul ales.' },
+  { t: 'Produse premium', d: 'Lucrăm doar cu produse premium și proceduri testate, pentru rezultate de durată.' },
+  { t: 'Abordare personalizată', d: 'Fiecare vehicul primește un plan de lucru adaptat stării și nevoilor lui.' },
+  { t: 'Transparență', d: 'Explicăm fiecare procedură și oferim recomandări pentru menținerea rezultatelor, ca să știi mereu ce primești și de ce.' },
+];
+---
+
+<Base
+  title="Despre noi — Atelier de Detailing Auto în Sector 6"
+  description="Detailing Maniacs este o echipă specializată în detailing auto din Sector 6, București, activă din 2023. 850+ mașini lucrate, produse premium și abordare transparentă."
+  ogImage={photo('atelier-polish-porsche')}
+>
+  <PageHero
+    eyebrow="Despre noi"
+    title="Definim cuvântul impecabil."
+    lead="Suntem o echipă specializată în detailing, motivată de o singură pasiune: să redăm fiecărei mașini aspectul pe care îl merită."
+    image={photo('atelier-polish-porsche')}
+    imageAlt="Atelierul Detailing Maniacs, cu sigla pe perete și un Porsche în lucru"
+    crumbs={[{ label: 'Despre noi' }]}
+  />
+
+  <section class="section about">
+    <div class="wrap about-grid">
+      <div class="prose about-text" data-reveal>
+        <p class="about-big">
+          Experiența acumulată și atenția la cele mai mici detalii ne definesc munca și standardele.
+        </p>
+        <p>
+          Ne diferențiem prin calitate consecventă, folosirea produselor premium și abordarea personalizată pentru
+          fiecare vehicul. Lucrăm transparent, explicăm fiecare procedură și oferim recomandări pentru menținerea
+          rezultatelor, astfel încât clientul să știe mereu ce primește și de ce.
+        </p>
+        <p>
+          Misiunea noastră este să oferim servicii de detailing care combină profesionalismul cu pasiunea,
+          transformând fiecare mașină într-un exemplu de îngrijire.
+        </p>
+      </div>
+      <dl class="about-stats" data-reveal style="--reveal-delay:.1s">
+        <div><dd class="num">{site.since}</dd><dt>Anul înființării</dt></div>
+        <div><dd class="num">{site.stats.cars}</dd><dt>Mașini lucrate</dt></div>
+        <div><dd class="num">{site.stats.hours}</dd><dt>Ore petrecute în detailing auto</dt></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section--tight about-photos" aria-label="Fotografii din atelier">
+    <div class="wrap photos">
+      <figure class="media p1"><Image src={photo('detailing-interior-usa')} alt="Detailer curățând cu pensula fața interioară a ușii unui Porsche" widths={[600, 1000]} sizes="(min-width: 900px) 60vw, 100vw" loading="lazy" /></figure>
+      <figure class="media p2"><Image src={photo('polish-aripa')} alt="Polish pe aripa unei mașini argintii" widths={[400, 700]} sizes="(min-width: 900px) 35vw, 100vw" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="section values" aria-labelledby="values-title">
+    <div class="wrap values-grid">
+      <div>
+        <p class="eyebrow">Cum lucrăm</p>
+        <h2 id="values-title" class="h2">Ce ne diferențiază</h2>
+      </div>
+      <ol class="values-list">
+        {
+          values.map((v, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 0.06}s`}>
+              <span class="num v-n">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="h3">{v.t}</h3>
+                <p class="muted">{v.d}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <div class="paper-2"><Reviews limit={8} /></div>
+
+  <CtaBand image="curatare-jante" />
+</Base>
+
+<style>
+  .about-grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .about-big {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    font-weight: 560;
+    font-stretch: 106%;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 1.75rem;
+  }
+
+  .about-text p:not(.about-big) {
+    color: var(--muted);
+  }
+
+  .about-stats {
+    display: grid;
+    border-top: 1px solid var(--line);
+    align-self: start;
+  }
+
+  .about-stats div {
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .about-stats dd {
+    margin: 0;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-weight: 640;
+    font-stretch: 108%;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .about-stats dt {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  .photos {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .photos figure {
+    margin: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .values-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .values-list {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .values-list li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 0.75rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .values-list p {
+    margin-top: 0.4rem;
+  }
+
+  .v-n {
+    padding-top: 0.2rem;
+    font-weight: 600;
+    color: var(--red-ink);
+  }
+
+  @media (min-width: 900px) {
+    .about-grid {
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 6rem;
+    }
+    .photos {
+      grid-template-columns: 1.6fr 1fr;
+    }
+    .photos .p2 {
+      aspect-ratio: auto;
+    }
+    .values-grid {
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 6rem;
+    }
+  }
+</style>

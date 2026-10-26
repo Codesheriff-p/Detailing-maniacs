@@ -1,0 +1,218 @@
+---
+import Icon from './Icon.astro';
+import BookingForm from './BookingForm.astro';
+import { site, whatsappLink } from '../data/site';
+
+interface Props {
+  title?: string;
+  headingLevel?: 'h1' | 'h2';
+}
+const { title = 'Programează-te sau cere o ofertă.', headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<section class="contact section" id="programare" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <div class="contact-info">
+      <p class="eyebrow">Programări</p>
+      <Heading id="contact-title" class="h2">{title}</Heading>
+      <p class="lead">
+        Completează formularul și revenim cu o confirmare. Pentru o estimare rapidă, trimite-ne pe WhatsApp câteva
+        poze cu mașina.
+      </p>
+
+      <ul class="channels">
+        <li>
+          <a href={site.contact.phoneHref} class="channel">
+            <Icon name="phone" />
+            <span><span class="ch-label">Telefon</span><span class="ch-value num">{site.contact.phoneDisplay}</span></span>
+          </a>
+        </li>
+        <li>
+          <a href={whatsappLink('Bună ziua! Aș dori o programare la Detailing Maniacs.')} class="channel" target="_blank" rel="noopener">
+            <Icon name="whatsapp" />
+            <span><span class="ch-label">WhatsApp</span><span class="ch-value">Scrie-ne un mesaj</span></span>
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${site.contact.email}`} class="channel">
+            <Icon name="mail" />
+            <span><span class="ch-label">E-mail</span><span class="ch-value">{site.contact.email}</span></span>
+          </a>
+        </li>
+        <li>
+          <a href={site.address.mapsUrl} class="channel" target="_blank" rel="noopener">
+            <Icon name="pin" />
+            <span><span class="ch-label">Atelier</span><span class="ch-value">{site.address.full}</span></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="contact-form">
+      <BookingForm />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="map" data-map>
+      <div class="map-placeholder">
+        <p class="map-area">
+          {site.address.district} · {site.address.area}
+          <span>Acces facil din {site.address.nearby.slice(1).join(', ')}</span>
+        </p>
+        <div class="map-actions">
+          <button type="button" class="btn btn--ghost" data-map-load>Afișează harta</button>
+          <a href={site.address.mapsUrl} class="link-arrow" target="_blank" rel="noopener">Deschide în Google Maps <Icon name="external" /></a>
+        </div>
+        <p class="map-note">Harta se încarcă de la Google doar la cerere.</p>
+      </div>
+      <template data-map-template>
+        <iframe
+          src={site.address.mapsEmbed}
+          title="Locația Detailing Maniacs pe hartă — Sector 6, București"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </template>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .contact-info .lead {
+    margin-top: 1.25rem;
+  }
+
+  .channels {
+    list-style: none;
+    margin-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .channel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .channel :global(svg) {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--red);
+  }
+
+  .channel > span {
+    display: grid;
+  }
+
+  .ch-label {
+    font-size: 0.825rem;
+    color: var(--muted);
+  }
+
+  .ch-value {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .channel:hover .ch-value {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+  }
+
+  .contact-form {
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--white);
+    border: 1px solid var(--line);
+  }
+
+  .map {
+    position: relative;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    height: clamp(280px, 30vw, 400px);
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 48px 48px,
+      var(--paper-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .map-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  .map-area {
+    display: grid;
+    gap: 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 640;
+    font-stretch: 110%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .map-area span {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
+  .map-note {
+    font-size: 0.825rem;
+    color: var(--muted);
+  }
+
+  .map :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  @media (min-width: 1000px) {
+    .contact-grid {
+      grid-template-columns: 0.85fr 1.15fr;
+      align-items: start;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
+    map.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const tpl = map.querySelector<HTMLTemplateElement>('[data-map-template]');
+      if (!tpl) return;
+      map.append(tpl.content.cloneNode(true));
+      map.querySelector('.map-placeholder')?.remove();
+    });
+  });
+</script>

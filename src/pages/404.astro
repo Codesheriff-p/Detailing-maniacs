@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Pagina nu a fost găsită" description="Pagina căutată nu există.">
+  <section class="section nf">
+    <div class="wrap">
+      <p class="eyebrow">Eroare 404</p>
+      <h1 class="h1">Pagina nu a fost găsită.</h1>
+      <p class="lead">Este posibil ca adresa să fi fost schimbată. Încearcă una dintre paginile de mai jos.</p>
+      <div class="nf-actions">
+        <a href="/" class="btn">Pagina principală <Icon name="arrow" /></a>
+        <a href="/servicii/" class="btn btn--ghost">Servicii și prețuri</a>
+        <a href="/contact/" class="btn btn--ghost">Contact</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf .lead {
+    margin-top: 1.25rem;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

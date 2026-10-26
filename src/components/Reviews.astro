@@ -1,0 +1,196 @@
+---
+import Icon from './Icon.astro';
+import { reviews } from '../data/site';
+
+interface Props {
+  limit?: number;
+}
+const { limit = reviews.length } = Astro.props;
+const items = reviews.slice(0, limit);
+---
+
+<section class="reviews section" aria-labelledby="reviews-title">
+  <div class="wrap">
+    <div class="rv-head">
+      <div>
+        <p class="eyebrow">Recenzii Google</p>
+        <h2 id="reviews-title" class="h2">Clienții noștri o spun cel mai bine.</h2>
+      </div>
+      <div class="rv-nav" aria-hidden="true">
+        <button type="button" class="rv-btn" data-rv="-1" tabindex="-1"><Icon name="arrow" class="flip" /></button>
+        <button type="button" class="rv-btn" data-rv="1" tabindex="-1"><Icon name="arrow" /></button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="rv-track" data-rv-track>
+    {
+      items.map((r) => (
+        <li class="rv-card">
+          <figure>
+            <blockquote>
+              <p>„{r.text}”</p>
+            </blockquote>
+            <figcaption>
+              <span class="rv-name">{r.name}</span>
+              <span class="rv-service">{r.service}</span>
+            </figcaption>
+          </figure>
+          <a href={r.href} class="rv-link" target="_blank" rel="noopener">
+            Vezi recenzia pe Google <Icon name="external" />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .rv-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .rv-head h2 {
+    max-width: 16ch;
+  }
+
+  .rv-nav {
+    display: none;
+    gap: 0.5rem;
+  }
+
+  .rv-btn {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .rv-btn:hover {
+    background: var(--text);
+    color: var(--paper);
+    border-color: var(--text);
+  }
+
+  .rv-btn :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .rv-btn :global(.flip) {
+    transform: scaleX(-1);
+  }
+
+  .rv-track {
+    --inset: max(var(--gutter), calc((100vw - var(--wrap)) / 2));
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86vw, 26rem);
+    gap: 1rem;
+    padding-inline: var(--inset);
+    scroll-padding-inline: var(--inset);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    list-style: none;
+  }
+
+  .rv-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rv-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    background: var(--white);
+    scroll-snap-align: start;
+  }
+
+  .rv-card figure {
+    margin: 0;
+  }
+
+  .rv-card blockquote {
+    margin: 0;
+  }
+
+  .rv-card blockquote p {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.1rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--red);
+    width: fit-content;
+    min-width: 8rem;
+  }
+
+  .rv-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-stretch: 106%;
+  }
+
+  .rv-service {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .rv-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .rv-link :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .rv-link:hover {
+    color: var(--text);
+  }
+
+  @media (min-width: 768px) {
+    .rv-nav {
+      display: flex;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.reviews').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-rv-track]')!;
+    root.querySelectorAll<HTMLButtonElement>('[data-rv]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const card = track.querySelector<HTMLElement>('.rv-card');
+        const step = card ? card.offsetWidth + 16 : 400;
+        track.scrollBy({ left: step * Number(btn.dataset.rv), behavior: 'smooth' });
+      }),
+    );
+  });
+</script>

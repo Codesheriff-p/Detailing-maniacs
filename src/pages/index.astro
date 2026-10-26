@@ -1,0 +1,806 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ServiceIndex from '../components/ServiceIndex.astro';
+import PackageTable from '../components/PackageTable.astro';
+import Reviews from '../components/Reviews.astro';
+import VideoBlock from '../components/VideoBlock.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { site, blogPosts } from '../data/site';
+import { getService } from '../data/services';
+import { photo } from '../lib/images';
+
+const polish = getService('polish-auto-profesional-bucuresti')!;
+
+const reasons = [
+  {
+    t: 'Deviz înainte de lucru',
+    d: 'Prețuri corecte și transparente. Îți prezentăm devizul înainte de lucrare și plătești doar ce e necesar pentru rezultat.',
+  },
+  {
+    t: 'Explicații clare',
+    d: 'Primești explicații răbdătoare despre starea mașinii, opțiunile disponibile și întreținerea corectă după lucrare.',
+  },
+  {
+    t: 'Proceduri în pași',
+    d: 'Lucrăm cu substanțe de calitate și echipamente profesionale, după proceduri testate, etapă cu etapă.',
+  },
+  {
+    t: 'Experiență cu mașini premium',
+    d: 'Avem experiență vastă cu mașini premium — și aceeași atenție pentru orice mașină intră în atelier.',
+  },
+];
+
+const steps = [
+  { t: 'Decontaminare', d: 'Chimică și mecanică — fier, gudron, rășini, calcar.' },
+  { t: 'Măsurare', d: 'Grosimea lacului și test spot înainte de corecție.' },
+  { t: 'Corecție 1–4 pași', d: 'Holograme, oxidare, swirl-uri și micro-zgârieturi.' },
+  { t: 'Protecție ceramică', d: 'De la 3 luni la peste 5 ani, aplicată în 2 straturi.' },
+];
+---
+
+<Base
+  title="Detailing Auto București — Polish, Ceramică, PPF | Detailing Maniacs"
+  description="Detailing Maniacs — studio de detailing auto în Sector 6, București: polish și protecție ceramică, folie PPF, detailing interior, colantări, retapițări și insonorizare. Prețuri transparente, deviz înainte de lucru."
+  overlayHeader
+>
+  <!-- HERO -->
+  <section class="hero dark" aria-labelledby="hero-title">
+    <div class="hero-media">
+      <Picture
+        src={photo('atelier-polish-porsche')}
+        formats={['avif', 'webp']}
+        widths={[640, 1024, 1600, 2048]}
+        sizes="100vw"
+        alt="Detailer Detailing Maniacs lustruind un Porsche 911 argintiu în atelier, sub sigla firmei"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="wrap hero-inner">
+      <p class="eyebrow hero-eyebrow">București · Sector 6</p>
+      <h1 id="hero-title" class="display">Perfecțiunea stă în&nbsp;detalii.</h1>
+      <p class="hero-lead">
+        Corecția lacului, protecție ceramică, folie PPF, detailing interior și retapițări — lucrate în pași, într-un
+        atelier dedicat, cu deviz înainte de lucru.
+      </p>
+      <div class="hero-actions">
+        <a href="/contact/" class="btn">Programează-te <Icon name="arrow" /></a>
+        <a href="/servicii/" class="btn btn--ghost">Servicii și prețuri</a>
+      </div>
+    </div>
+    <div class="hero-facts">
+      <dl class="wrap facts">
+        <div><dt>Din</dt><dd class="num">{site.since}</dd></div>
+        <div><dt>Mașini lucrate</dt><dd class="num">{site.stats.cars}</dd></div>
+        <div><dt>Ore în atelier</dt><dd class="num">{site.stats.hours}</dd></div>
+        <div class="fact-place">
+          <dt>Atelier</dt>
+          <dd>{site.address.district} · {site.address.area}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="section intro" aria-labelledby="intro-title">
+    <div class="wrap intro-grid">
+      <div class="intro-text" data-reveal>
+        <p class="eyebrow">Detailing auto București</p>
+        <h2 id="intro-title" class="h2">Un atelier curat, modern, gândit pentru lucrări precise.</h2>
+        <div class="prose intro-prose">
+          <p>
+            Detailing Maniacs lucrează în Sectorul 6, zona Militari, cu substanțe de calitate și echipamente
+            profesionale. Fiecare lucrare urmează o procedură în pași — de la curățarea tapițeriei și polish-ul
+            profesional, până la folie PPF, colantări, retapițări și insonorizare.
+          </p>
+          <p>
+            Scopul nostru: rezultate vizibile, protecție pe termen lung și o experiență fără stres. Avem experiență
+            vastă cu mașini premium, iar fiecare client primește explicații clare despre starea mașinii și opțiunile
+            disponibile.
+          </p>
+        </div>
+        <a href="/despre-noi/" class="link-arrow">Despre atelier <Icon name="arrow" /></a>
+      </div>
+      <figure class="intro-figure" data-reveal style="--reveal-delay:.1s">
+        <div class="media intro-img">
+          <Image
+            src={photo('audi-rs6-atelier')}
+            alt="Audi RS6 Avant gri în atelierul Detailing Maniacs, cu pardoseală în carouri și lumini liniare"
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 1000px) 45vw, 100vw"
+            loading="lazy"
+          />
+        </div>
+        <figcaption>Audi RS6 Avant pregătit pentru protecție ceramică, în atelierul nostru.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="section dark services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="services-head" data-reveal>
+        <p class="eyebrow">Servicii</p>
+        <h2 id="services-title" class="h2">Tot ce ține de aspectul și protecția mașinii, într-un singur atelier.</h2>
+      </div>
+      <ServiceIndex />
+    </div>
+  </section>
+
+  <!-- SIGNATURE: polish + ceramic -->
+  <section class="section signature" aria-labelledby="sig-title">
+    <div class="wrap sig-grid">
+      <div class="sig-media" data-reveal>
+        <div class="media sig-img">
+          <Image
+            src={photo('polish-capota')}
+            alt="Detailer lustruind capota unui Porsche argintiu cu o mașină de polish cu pad galben"
+            widths={[600, 1000, 1400]}
+            sizes="(min-width: 1000px) 55vw, 100vw"
+            loading="lazy"
+          />
+        </div>
+      </div>
+      <div class="sig-text" data-reveal style="--reveal-delay:.1s">
+        <p class="eyebrow">Polish & protecție ceramică</p>
+        <h2 id="sig-title" class="h2">Luciu adevărat începe cu un lac corectat.</h2>
+        <p class="lead">
+          Nu o spălare cu ceară, ci un flux tehnic în etape, lucrat măsurat, care redă claritatea și profunzimea
+          vopselei — apoi o sigilează.
+        </p>
+        <ol class="sig-steps">
+          {
+            steps.map((s, i) => (
+              <li>
+                <span class="num sig-n">{String(i + 1).padStart(2, '0')}</span>
+                <span>
+                  <strong>{s.t}</strong>
+                  <span class="muted">{s.d}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section class="section paper-2 packages" aria-labelledby="pk-title">
+    <div class="wrap">
+      <div class="pk-intro" data-reveal>
+        <div>
+          <p class="eyebrow">Prețuri</p>
+          <h2 id="pk-title" class="h2">Pachete polish exterior</h2>
+        </div>
+        <p class="muted">
+          Alege dimensiunea mașinii pentru a vedea prețul fiecărui pachet. Prețul final se confirmă după inspecția
+          lacului.
+        </p>
+      </div>
+      <PackageTable packages={polish.packages!} id="pachete-polish" />
+      <div class="pk-links">
+        <a href={`/${polish.slug}/`} class="link-arrow">Detalii despre polish și opțiuni extra <Icon name="arrow" /></a>
+        <a href="/servicii/" class="link-arrow">Prețuri pentru toate serviciile <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section dark gallery" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <div class="gallery-head" data-reveal>
+        <div>
+          <p class="eyebrow">Din atelier</p>
+          <h2 id="gallery-title" class="h2">Lucrăm cu atenție obsesivă la detaliu.</h2>
+        </div>
+        <a href="/galerie/" class="link-arrow">Vezi galeria <Icon name="arrow" /></a>
+      </div>
+      <div class="g-grid" data-reveal>
+        <figure class="g-a media">
+          <Image src={photo('curatare-jante')} alt="Curățarea jantei unui Porsche argintiu cu spumă dedicată" widths={[600, 1000, 1500]} sizes="(min-width: 900px) 58vw, 100vw" loading="lazy" />
+        </figure>
+        <figure class="g-b media">
+          <Image src={photo('polish-far')} alt="Polish la farul unui Porsche cu mașina de lustruit" widths={[400, 700]} sizes="(min-width: 900px) 25vw, 50vw" loading="lazy" />
+        </figure>
+        <figure class="g-c media">
+          <Image src={photo('volan-porsche')} alt="Volanul din piele al unui Porsche, în lumina atelierului" widths={[400, 700]} sizes="(min-width: 900px) 17vw, 50vw" loading="lazy" />
+        </figure>
+        <figure class="g-d media">
+          <Image src={photo('curatare-praguri')} alt="Curățarea pragului de ușă cu lavetă din microfibră" widths={[500, 900]} sizes="(min-width: 900px) 33vw, 100vw" loading="lazy" />
+        </figure>
+        <figure class="g-e media">
+          <Image src={photo('pregatire-ppf')} alt="Marcarea unui panou de caroserie înainte de aplicarea foliei" widths={[500, 900]} sizes="(min-width: 900px) 33vw, 100vw" loading="lazy" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section why" aria-labelledby="why-title">
+    <div class="wrap why-grid">
+      <div class="why-head" data-reveal>
+        <p class="eyebrow">De ce Detailing Maniacs</p>
+        <h2 id="why-title" class="h2">Lucru făcut corect, explicat pe înțeles.</h2>
+        <dl class="why-stats">
+          <div><dt>Mașini lucrate</dt><dd class="num">{site.stats.cars}</dd></div>
+          <div><dt>Ore petrecute în detailing</dt><dd class="num">{site.stats.hours}</dd></div>
+        </dl>
+      </div>
+      <ol class="why-list">
+        {
+          reasons.map((r, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 0.06}s`}>
+              <span class="num why-n">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="h3">{r.t}</h3>
+              <p class="muted">{r.d}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <div class="paper-2">
+    <Reviews />
+  </div>
+
+  <!-- COURSES -->
+  <section class="section dark graphite courses" aria-labelledby="courses-title">
+    <div class="wrap courses-grid">
+      <div class="courses-text" data-reveal>
+        <p class="eyebrow">Școala de detailing</p>
+        <h2 id="courses-title" class="h2">Învață meseria în atelier, pe mașini reale.</h2>
+        <p class="lead">
+          Curs intensiv de 7 zile, 90% practică: spălare și decontaminare, corecția lacului, protecții ceramice,
+          interior și organizarea propriului atelier. Certificat de participare și suport după curs.
+        </p>
+        <dl class="courses-prices">
+          <div><dt>Curs de grup</dt><dd><span class="num">5.000 RON</span> + TVA</dd></div>
+          <div><dt>Curs individual 1-la-1</dt><dd><span class="num">7.000 RON</span> + TVA</dd></div>
+        </dl>
+        <a href="/curs-detailing-auto-bucuresti/" class="btn btn--ghost">Despre curs <Icon name="arrow" /></a>
+      </div>
+      <div data-reveal style="--reveal-delay:.1s">
+        <VideoBlock src="/video/video-cursuri-auto.mp4" poster="decontaminare-clay" label="Cursuri de detailing — video" />
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  <section class="section blog" aria-labelledby="blog-title">
+    <div class="wrap">
+      <div class="gallery-head" data-reveal>
+        <div>
+          <p class="eyebrow">Blog</p>
+          <h2 id="blog-title" class="h2">Ghiduri din atelier</h2>
+        </div>
+        <a href="/blog/" class="link-arrow">Toate articolele <Icon name="arrow" /></a>
+      </div>
+      <ul class="blog-list">
+        {
+          blogPosts.slice(0, 4).map((p, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 0.05}s`}>
+              <a href={p.href} class="post">
+                <span class="num post-n">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="h3 post-title">{p.title}</h3>
+                <Icon name="arrow" class="post-arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div class="paper-2">
+    <ContactSection />
+  </div>
+</Base>
+
+<style>
+  /* HERO */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: max(600px, calc(100svh - 3.5rem));
+    max-height: 1000px;
+    overflow: hidden;
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 34% 40%;
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      min-height: max(620px, 100svh);
+    }
+  }
+
+  @media (min-width: 800px) {
+    .hero-media :global(img) {
+      object-position: 62% 30%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-media :global(img) {
+      animation: hero-settle 2.4s var(--ease) both;
+    }
+    @keyframes hero-settle {
+      from {
+        transform: scale(1.045);
+      }
+    }
+  }
+
+  .hero-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(12, 13, 15, 0.96) 0%, rgba(12, 13, 15, 0.55) 38%, rgba(12, 13, 15, 0.05) 70%),
+      linear-gradient(90deg, rgba(12, 13, 15, 0.7) 0%, rgba(12, 13, 15, 0.15) 55%, transparent);
+  }
+
+  .hero-inner {
+    align-self: end;
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .hero-eyebrow {
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .hero h1 {
+    max-width: 11ch;
+  }
+
+  .hero-lead {
+    max-width: 34em;
+    margin-top: 1.5rem;
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .hero-facts {
+    border-top: 1px solid var(--line-inv);
+    background: rgba(12, 13, 15, 0.55);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    margin: 0 auto;
+  }
+
+  .facts > div {
+    padding: 0.9rem 0;
+  }
+
+  .facts > div + div {
+    padding-left: 1rem;
+    border-left: 1px solid var(--line-inv);
+  }
+
+  .fact-place {
+    display: none;
+  }
+
+  .facts dt {
+    font-size: 0.8rem;
+    color: var(--muted-inv);
+  }
+
+  .facts dd {
+    margin: 0.15rem 0 0;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  @media (min-width: 800px) {
+    .facts {
+      grid-template-columns: repeat(4, 1fr);
+      justify-content: stretch;
+    }
+    .facts > div {
+      padding: 1.35rem 1.5rem;
+    }
+    .facts > div:first-child {
+      padding-left: 0;
+    }
+    .fact-place {
+      display: block;
+    }
+  }
+
+  /* INTRO */
+  .intro-grid {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .intro-prose {
+    margin-block: 1.75rem 2rem;
+    color: var(--muted);
+  }
+
+  .intro-img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .intro-figure {
+    margin: 0;
+  }
+
+  .intro-figure figcaption {
+    margin-top: 0.85rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 1000px) {
+    .intro-grid {
+      grid-template-columns: 1fr 1.05fr;
+      gap: 6rem;
+    }
+    .intro-img {
+      aspect-ratio: 5 / 4;
+    }
+  }
+
+  /* SERVICES */
+  .services-head {
+    max-width: 52rem;
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  /* SIGNATURE */
+  .sig-grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .sig-img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .sig-text .lead {
+    margin-top: 1.25rem;
+  }
+
+  .sig-steps {
+    list-style: none;
+    margin-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .sig-steps li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sig-steps li > span:last-child {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .sig-steps strong {
+    font-family: var(--font-display);
+    font-weight: 620;
+    font-stretch: 106%;
+  }
+
+  .sig-n {
+    color: var(--red-ink);
+    font-weight: 600;
+    padding-top: 0.1rem;
+  }
+
+  @media (min-width: 1000px) {
+    .sig-grid {
+      grid-template-columns: 1.15fr 1fr;
+      gap: 5rem;
+    }
+    .sig-img {
+      aspect-ratio: 1 / 1;
+    }
+  }
+
+  /* PACKAGES */
+  .pk-intro {
+    display: grid;
+    gap: 1rem 4rem;
+    align-items: end;
+    margin-bottom: 2.5rem;
+  }
+
+  .pk-intro p {
+    max-width: 30em;
+  }
+
+  .pk-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .pk-intro {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* GALLERY */
+  .gallery-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .gallery-head h2 {
+    max-width: 18ch;
+  }
+
+  .g-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .g-grid figure {
+    margin: 0;
+  }
+
+  .g-a {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
+  }
+
+  .g-b,
+  .g-c {
+    aspect-ratio: 3 / 4;
+  }
+
+  .g-d,
+  .g-e {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+
+  .g-grid :global(img) {
+    transition: transform 1.2s var(--ease);
+  }
+
+  .g-grid figure:hover :global(img) {
+    transform: scale(1.03);
+  }
+
+  @media (min-width: 900px) {
+    .g-grid {
+      grid-template-columns: 7fr 3fr 2fr;
+      grid-template-rows: auto auto;
+      gap: 0.75rem;
+    }
+    .g-a {
+      grid-column: 1;
+      grid-row: 1;
+      aspect-ratio: auto;
+      min-height: 30rem;
+    }
+    .g-b {
+      grid-column: 2;
+      grid-row: 1;
+      aspect-ratio: auto;
+    }
+    .g-c {
+      grid-column: 3;
+      grid-row: 1;
+      aspect-ratio: auto;
+    }
+    .g-d {
+      grid-column: 1;
+      grid-row: 2;
+      aspect-ratio: 21 / 9;
+    }
+    .g-e {
+      grid-column: 2 / 4;
+      grid-row: 2;
+      aspect-ratio: auto;
+    }
+  }
+
+  /* WHY */
+  .why-grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .why-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .why-stats dt {
+    order: 2;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .why-stats div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .why-stats dd {
+    margin: 0;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-weight: 640;
+    font-stretch: 108%;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .why-list {
+    list-style: none;
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .why-list li {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .why-n {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--red-ink);
+  }
+
+  @media (min-width: 720px) {
+    .why-list {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .why-grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 6rem;
+    }
+  }
+
+  /* COURSES */
+  .courses-grid {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .courses-text .lead {
+    margin-top: 1.25rem;
+  }
+
+  .courses-prices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2rem 0;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--line-inv);
+  }
+
+  .courses-prices dt {
+    font-size: 0.875rem;
+    color: var(--muted-inv);
+  }
+
+  .courses-prices dd {
+    margin: 0.2rem 0 0;
+    color: var(--muted-inv);
+  }
+
+  .courses-prices .num {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  @media (min-width: 1000px) {
+    .courses-grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 5rem;
+    }
+  }
+
+  /* BLOG */
+  .blog-list {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .post {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr auto;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .post-n {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--red-ink);
+  }
+
+  .post-title {
+    font-size: clamp(1.0625rem, 1.6vw, 1.35rem);
+    line-height: 1.3;
+  }
+
+  .post :global(.post-arrow) {
+    align-self: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--red);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .post:hover .post-title {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-underline-offset: 0.2em;
+  }
+
+  .post:hover :global(.post-arrow) {
+    transform: translateX(4px);
+  }
+
+  @media (min-width: 1000px) {
+    .blog-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 3rem;
+    }
+  }
+</style>

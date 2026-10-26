@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { privacy, privacyUpdated } from '../data/privacy';
+---
+
+<Base
+  title="Politica de confidențialitate (GDPR)"
+  description="Politica de confidențialitate și prelucrarea datelor personale — Detailing Maniacs Experts S.R.L."
+>
+  <PageHero title="Politica de confidențialitate (GDPR)" lead={`Actualizat pe ${privacyUpdated}.`} crumbs={[{ label: 'Politica de confidențialitate' }]} />
+  <section class="section">
+    <div class="wrap">
+      <article class="legal">
+        {privacy.map((b) => (b.type === 'h' ? <h2 class="h3">{b.text}</h2> : <p>{b.text}</p>))}
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal {
+    max-width: 44rem;
+  }
+
+  .legal p {
+    margin-top: 1rem;
+    color: var(--muted);
+  }
+
+  .legal h2 {
+    margin-top: 2.75rem;
+  }
+
+  .legal h2:first-child {
+    margin-top: 0;
+  }
+</style>

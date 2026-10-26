@@ -1,0 +1,409 @@
+---
+import Icon from './Icon.astro';
+import { formatPrice, type Packages } from '../data/services';
+
+interface Props {
+  packages: Packages;
+  vat?: boolean;
+  id: string;
+  compact?: boolean;
+}
+
+const { packages, vat = true, id, compact = false } = Astro.props;
+const { levels, sizes, rows = [], promo, note } = packages;
+
+const discounted = (price: number, level: number) =>
+  promo && promo.levels.includes(level) ? Math.round(price * (1 - promo.percent / 100)) : null;
+
+// Rows included in every level are listed once, so the differences stand out.
+const common = rows.filter((r) => r.slice(1).every(Boolean));
+const varying = rows.filter((r) => !r.slice(1).every(Boolean));
+const pricesFor = (level: number) => sizes.map((s) => s.prices[level]);
+---
+
+<div class:list={['pk', compact && 'pk--compact']} data-packages id={id}>
+  <div class="pk-head">
+    <div class="pk-sizes" role="group" aria-label="Dimensiunea autoturismului">
+      {
+        sizes.map((s, i) => (
+          <button type="button" class="pk-size" aria-pressed={i === 0 ? 'true' : 'false'} data-size={i}>
+            {s.label}
+          </button>
+        ))
+      }
+    </div>
+    {promo && <p class="pk-promo"><span>Ofertă curentă</span> {promo.label}</p>}
+  </div>
+
+  <!-- Level summary: price per level for the selected size -->
+  <ol class="pk-levels" style={`--cols:${levels.length}`}>
+    {
+      levels.map((level, li) => {
+        const included = varying.filter((r) => r[li + 1]);
+        return (
+          <li class="pk-level">
+            <p class="pk-level-name">{level}</p>
+            <p class="pk-price">
+              {discounted(sizes[0].prices[li], li) !== null ? (
+                <>
+                  <s class="pk-old num" data-prices={JSON.stringify(pricesFor(li))}>
+                    {formatPrice(sizes[0].prices[li])}
+                  </s>
+                  <span class="pk-now num" data-prices={JSON.stringify(pricesFor(li).map((p) => discounted(p, li)))}>
+                    {formatPrice(discounted(sizes[0].prices[li], li)!)}
+                  </span>
+                </>
+              ) : (
+                <span class="pk-now num" data-prices={JSON.stringify(pricesFor(li))}>
+                  {formatPrice(sizes[0].prices[li])}
+                </span>
+              )}
+              <span class="pk-unit">RON{vat && ' + TVA'}</span>
+            </p>
+            {rows.length > 0 && (
+              <ul class="pk-mobile-list">
+                {common.length > 0 && li > 0 && (
+                  <li class="is-base">Comun tuturor pachetelor: {common.map((r) => r[0]).join(' · ')}</li>
+                )}
+                {li === 0 && common.map((r) => <li>{r[0]}</li>)}
+                {included.map((r) => <li>{r[0]}</li>)}
+              </ul>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  {
+    rows.length > 0 && (
+      <div class="pk-table-wrap" style={`--cols:${levels.length}`}>
+        <table class="pk-table">
+          <caption class="sr-only">Servicii incluse în fiecare pachet</caption>
+          <thead>
+            <tr>
+              <th scope="col">Servicii incluse</th>
+              {levels.map((l) => <th scope="col">{l}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {common.length > 1 && (
+              <tr class="pk-common">
+                <th scope="row">
+                  <span class="pk-common-title">Inclus în toate pachetele</span>
+                  <span class="pk-common-list">{common.map((r) => r[0]).join(' · ')}</span>
+                </th>
+                {levels.map(() => (
+                  <td><Icon name="check" label="Inclus" /></td>
+                ))}
+              </tr>
+            )}
+            {(common.length > 1 ? varying : rows).map((r) => (
+              <tr>
+                <th scope="row">{r[0]}</th>
+                {r.slice(1).map((v) => (
+                  <td>{v ? <Icon name="check" label="Inclus" /> : <Icon name="minus" label="Nu este inclus" class="is-no" />}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+
+  {note && <p class="pk-note">{note}</p>}
+</div>
+
+<style>
+  .pk {
+    --pk-line: var(--line);
+  }
+
+  .pk-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .pk-sizes {
+    display: inline-flex;
+    padding: 4px;
+    border: 1px solid var(--pk-line);
+    border-radius: var(--radius);
+    max-width: 100%;
+  }
+
+  .pk-size {
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: 1px;
+    background: none;
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-size: 0.925rem;
+    font-weight: 600;
+    font-stretch: 106%;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+
+  @media (max-width: 400px) {
+    .pk-size {
+      padding-inline: 0.75rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  .pk-size:hover {
+    color: var(--text);
+  }
+
+  .pk-size[aria-pressed='true'] {
+    background: var(--text);
+    color: var(--paper);
+  }
+
+  .dark .pk-size[aria-pressed='true'] {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .pk-promo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.925rem;
+    font-weight: 500;
+  }
+
+  .pk-promo span {
+    padding: 0.2rem 0.5rem;
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pk-levels {
+    list-style: none;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--pk-line);
+  }
+
+  .pk-level {
+    padding: 1.25rem 0 1.5rem;
+    border-bottom: 1px solid var(--pk-line);
+  }
+
+  .pk-level-name {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-stretch: 108%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pk-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    margin-top: 0.35rem;
+  }
+
+  .pk-now {
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
+    font-weight: 620;
+    font-stretch: 104%;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .pk-old {
+    order: -1;
+    width: 100%;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .pk-unit {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .pk-mobile-list {
+    list-style: none;
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .pk-mobile-list li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+
+  .pk-mobile-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.55rem;
+    height: 2px;
+    background: var(--red);
+  }
+
+  .pk-mobile-list .is-base {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .pk-table-wrap {
+    display: none;
+  }
+
+  .pk-note {
+    margin-top: 1.25rem;
+    max-width: 48em;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 900px) {
+    .pk-levels {
+      grid-template-columns: minmax(16rem, 1.6fr) repeat(var(--cols), 1fr);
+      border-bottom: 1px solid var(--pk-line);
+    }
+
+    .pk-levels::before {
+      content: 'Preț pachet';
+      align-self: end;
+      padding: 1.5rem 1rem 1.5rem 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pk-level {
+      padding: 1.5rem 1rem;
+      border-bottom: 0;
+      border-left: 1px solid var(--pk-line);
+    }
+
+    .pk-mobile-list {
+      display: none;
+    }
+
+    .pk-table-wrap {
+      display: block;
+    }
+
+    .pk-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .pk-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .pk-table tr {
+      border-bottom: 1px solid var(--pk-line);
+    }
+
+    .pk-table th,
+    .pk-table td {
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+      vertical-align: middle;
+    }
+
+    .pk-table th[scope='row'] {
+      padding-left: 0;
+      text-align: left;
+      font-weight: 400;
+    }
+
+    .pk-table td {
+      border-left: 1px solid var(--pk-line);
+      text-align: center;
+    }
+
+    .pk-table td :global(svg) {
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-inline: auto;
+      color: var(--red);
+      stroke-width: 2;
+    }
+
+    .pk-table td :global(svg.is-no) {
+      color: var(--line);
+      stroke-width: 1.6;
+    }
+
+    .pk-common th {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .pk-common-title {
+      font-weight: 600;
+    }
+
+    .pk-common-list {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  }
+
+  /* Table uses the same grid as the level row above it. */
+  @media (min-width: 900px) {
+    .pk-table {
+      display: grid;
+    }
+    .pk-table tbody {
+      display: contents;
+    }
+    .pk-table tr {
+      display: grid;
+      grid-template-columns: minmax(16rem, 1.6fr) repeat(var(--cols, 4), 1fr);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-packages]').forEach((root) => {
+    const format = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-size]');
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const size = Number(btn.dataset.size);
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        root.querySelectorAll<HTMLElement>('[data-prices]').forEach((el) => {
+          const prices = JSON.parse(el.dataset.prices!) as number[];
+          el.textContent = format(prices[size]);
+        });
+      }),
+    );
+  });
+</script>

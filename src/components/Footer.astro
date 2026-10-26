@@ -1,0 +1,186 @@
+---
+import logo from '../assets/brand/logo.svg';
+import Icon from './Icon.astro';
+import { site, mainNav, whatsappLink } from '../data/site';
+import { services } from '../data/services';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer dark">
+  <div class="wrap">
+    <div class="f-top">
+      <div class="f-brand">
+        <a href="/" aria-label="Detailing Maniacs — pagina principală">
+          <img src={logo.src} width="220" height="33" alt="Detailing Maniacs" loading="lazy" />
+        </a>
+        <p class="f-tagline">{site.tagline}. Studio de detailing auto în {site.address.district}, {site.address.city}.</p>
+        <div class="f-actions">
+          <a href="/contact/" class="btn">Programează-te <Icon name="arrow" /></a>
+          <a href={whatsappLink()} class="btn btn--ghost" target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="f-col">
+        <h2 class="f-title">Contact</h2>
+        <ul class="f-list">
+          <li><a href={site.contact.phoneHref} class="num">{site.contact.phoneDisplay}</a></li>
+          <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+          <li>
+            <a href={site.address.mapsUrl} target="_blank" rel="noopener">
+              {site.address.street}<br />{site.address.district}, {site.address.city}
+            </a>
+          </li>
+        </ul>
+        <p class="f-note">Programări telefonic, pe WhatsApp sau prin formularul de contact.</p>
+      </div>
+
+      <div class="f-col">
+        <h2 class="f-title">Servicii</h2>
+        <ul class="f-list f-list--services">
+          {services.map((s) => <li><a href={`/${s.slug}/`}>{s.navLabel}</a></li>)}
+        </ul>
+      </div>
+
+      <div class="f-col">
+        <h2 class="f-title">Navigație</h2>
+        <ul class="f-list">
+          <li><a href="/">Acasă</a></li>
+          {mainNav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+        <h2 class="f-title f-title--spaced">Urmărește-ne</h2>
+        <ul class="f-list f-social">
+          {site.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="f-bottom">
+      <p>
+        © {year} {site.company.legalName} · CUI {site.company.cui} · Nr. Reg. Com. {site.company.regCom}
+      </p>
+      <ul class="f-legal">
+        {site.legal.map((l) => <li><a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: clamp(3.5rem, 8vw, 6rem) 2rem;
+    border-top: 1px solid var(--line-inv);
+  }
+
+  .f-top {
+    display: grid;
+    gap: 2.75rem;
+  }
+
+  .f-brand img {
+    width: 220px;
+    height: auto;
+  }
+
+  .f-tagline {
+    max-width: 26em;
+    margin-top: 1.25rem;
+    color: var(--muted-inv);
+  }
+
+  .f-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .f-title {
+    margin-bottom: 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-stretch: 108%;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-inv);
+  }
+
+  .f-title--spaced {
+    margin-top: 2rem;
+  }
+
+  .f-list {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .f-list a {
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.86);
+    transition: color 0.2s;
+  }
+
+  .f-list a:hover {
+    color: var(--white);
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+  }
+
+  .f-list--services {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+  }
+
+  .f-note {
+    margin-top: 1.25rem;
+    max-width: 22em;
+    font-size: 0.9rem;
+    color: var(--muted-inv);
+  }
+
+  .f-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-inv);
+    font-size: 0.85rem;
+    color: var(--muted-inv);
+  }
+
+  .f-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+  }
+
+  .f-legal a {
+    color: var(--muted-inv);
+  }
+
+  .f-legal a:hover {
+    color: var(--white);
+  }
+
+  @media (min-width: 720px) {
+    .f-top {
+      grid-template-columns: 1fr 1fr;
+    }
+    .f-brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .f-top {
+      grid-template-columns: 1.4fr 1fr 1.3fr 0.9fr;
+      gap: 3rem;
+    }
+    .f-brand {
+      grid-column: auto;
+    }
+  }
+</style>

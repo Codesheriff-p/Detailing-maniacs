@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { blogPosts } from '../data/site';
+import { blogImage } from '../lib/images';
+---
+
+<Base
+  title="Blog Detailing Auto — Ghiduri și Noutăți"
+  description="Articole despre detailing auto, retapițări, insonorizare și protecția mașinii, scrise de echipa Detailing Maniacs din București."
+>
+  <PageHero
+    eyebrow="Blog"
+    title="Ghiduri, metode și noutăți din atelier"
+    lead="Articole care te ajută să menții mașina la cele mai înalte standarde."
+    crumbs={[{ label: 'Blog' }]}
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <ul class="posts">
+        {
+          blogPosts.map((p, i) => (
+            <li data-reveal style={`--reveal-delay:${(i % 3) * 0.06}s`}>
+              <a href={p.href} class="post">
+                <div class="media post-img">
+                  <Image src={blogImage(p.image)} alt={p.alt} widths={[400, 700]} sizes="(min-width: 900px) 30vw, 100vw" loading="lazy" />
+                </div>
+                <p class="post-cat">Noutăți</p>
+                <h2 class="h3 post-title">{p.title}</h2>
+                <span class="link-arrow">Citește articolul <Icon name="arrow" /></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .posts {
+    list-style: none;
+    display: grid;
+    gap: 3rem 2rem;
+  }
+
+  .post {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    text-decoration: none;
+  }
+
+  .post-img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 0.5rem;
+  }
+
+  .post-img :global(img) {
+    transition: transform 1s var(--ease);
+  }
+
+  .post:hover .post-img :global(img) {
+    transform: scale(1.03);
+  }
+
+  .post-cat {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .post-title {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .post .link-arrow {
+    margin-top: 0.5rem;
+    font-size: 0.925rem;
+  }
+
+  @media (min-width: 700px) {
+    .posts {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .posts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

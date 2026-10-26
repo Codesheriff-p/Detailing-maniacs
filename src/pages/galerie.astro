@@ -1,0 +1,301 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import VideoBlock from '../components/VideoBlock.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { photo } from '../lib/images';
+import type { ImageKey } from '../data/services';
+
+// Photographs published by the client on detailingmaniacs.ro (gallery and service pages).
+const items: { key: ImageKey; alt: string; shape: 'wide' | 'tall' }[] = [
+  { key: 'atelier-polish-porsche', alt: 'Polish pe un Porsche 911 argintiu, sub sigla Detailing Maniacs', shape: 'wide' },
+  { key: 'polish-aripa', alt: 'Polish cu pad galben pe aripa din spate', shape: 'tall' },
+  { key: 'decontaminare-clay', alt: 'Decontaminare cu clay pe capota unui Porsche 911', shape: 'wide' },
+  { key: 'curatare-jante', alt: 'Curățarea jantei cu spumă dedicată', shape: 'wide' },
+  { key: 'polish-far', alt: 'Polish la far cu mașina de lustruit', shape: 'tall' },
+  { key: 'aplicare-folie-oglinda', alt: 'Aplicarea foliei pe oglindă cu racleta', shape: 'wide' },
+  { key: 'detailing-interior-usa', alt: 'Curățarea feței interioare a ușii cu pensula', shape: 'wide' },
+  { key: 'volan-porsche', alt: 'Volanul din piele al unui Porsche în lumina atelierului', shape: 'tall' },
+  { key: 'curatare-praguri', alt: 'Curățarea pragului de ușă cu lavetă din microfibră', shape: 'wide' },
+  { key: 'audi-rs6-atelier', alt: 'Audi RS6 Avant în atelier, sub lumini liniare', shape: 'wide' },
+  { key: 'polish-capota', alt: 'Lustruirea capotei unui Porsche argintiu', shape: 'wide' },
+  { key: 'pregatire-ppf', alt: 'Marcarea unui panou înainte de aplicarea foliei', shape: 'wide' },
+];
+
+const large = await Promise.all(items.map((i) => getImage({ src: photo(i.key), width: 2000, format: 'webp' })));
+
+const videos = [
+  { src: '/video/video-detailing-auto.mp4', poster: 'polish-capota' as ImageKey, label: 'Detailing auto' },
+  { src: '/video/video-colantari-auto-min.mp4', poster: 'aplicare-folie-oglinda' as ImageKey, label: 'Colantări auto' },
+  { src: '/video/video-retapitari-auto-min.mp4', poster: 'volan-interior' as ImageKey, label: 'Retapițări auto' },
+  { src: '/video/video-cursuri-auto.mp4', poster: 'decontaminare-clay' as ImageKey, label: 'Cursuri de detailing' },
+];
+---
+
+<Base
+  title="Galerie — Lucrări de Detailing Auto din Atelier"
+  description="Fotografii din atelierul Detailing Maniacs, Sector 6, București, și video: polish, protecție ceramică, folie, detailing interior și retapițări."
+  ogImage={photo('decontaminare-clay')}
+>
+  <PageHero
+    eyebrow="Galerie"
+    title="Din atelierul nostru"
+    lead="Fotografii din atelier și video — curățare, corecție, protecție și îngrijire, lucrate cu atenție la fiecare detaliu."
+    crumbs={[{ label: 'Galerie' }]}
+  />
+
+  <section class="section" aria-label="Fotografii">
+    <div class="wrap">
+      <ul class="masonry">
+        {
+          items.map((item, i) => (
+            <li class:list={['m-item', `is-${item.shape}`]}>
+              <button
+                type="button"
+                class="m-btn media"
+                data-lb-index={i}
+                data-lb-src={large[i].src}
+                data-lb-alt={item.alt}
+                aria-label={`Mărește fotografia: ${item.alt}`}
+              >
+                <Image src={photo(item.key)} alt={item.alt} widths={[400, 700, 1000]} sizes="(min-width: 1000px) 33vw, (min-width: 640px) 50vw, 100vw" loading={i < 3 ? 'eager' : 'lazy'} />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section dark" aria-labelledby="video-title">
+    <div class="wrap">
+      <div class="v-head">
+        <div>
+          <p class="eyebrow">Video</p>
+          <h2 id="video-title" class="h2">Video Detailing Maniacs</h2>
+        </div>
+        <a href={site.social[0].href} class="link-arrow" target="_blank" rel="noopener">Mai multe pe Instagram <Icon name="external" /></a>
+      </div>
+      <div class="v-grid">
+        {videos.map((v) => <VideoBlock src={v.src} poster={v.poster} label={v.label} />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand image="curatare-jante" />
+
+  <dialog class="lb" data-lb aria-label="Galerie foto">
+    <img src="" alt="" data-lb-img />
+    <p class="lb-caption" data-lb-caption></p>
+    <button type="button" class="lb-btn lb-close" data-lb-close><Icon name="close" /><span class="sr-only">Închide</span></button>
+    <button type="button" class="lb-btn lb-prev" data-lb-step="-1"><Icon name="arrow" class="flip" /><span class="sr-only">Fotografia anterioară</span></button>
+    <button type="button" class="lb-btn lb-next" data-lb-step="1"><Icon name="arrow" /><span class="sr-only">Fotografia următoare</span></button>
+  </dialog>
+</Base>
+
+<style>
+  .masonry {
+    list-style: none;
+    columns: 1;
+    column-gap: 0.75rem;
+  }
+
+  .m-item {
+    break-inside: avoid;
+    margin-bottom: 0.75rem;
+  }
+
+  .m-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: zoom-in;
+  }
+
+  .is-wide .m-btn {
+    aspect-ratio: 16 / 10;
+  }
+
+  .is-tall .m-btn {
+    aspect-ratio: 3 / 4;
+  }
+
+  .m-btn :global(img) {
+    transition:
+      transform 1s var(--ease),
+      opacity 0.3s;
+  }
+
+  .m-btn:hover :global(img) {
+    transform: scale(1.03);
+  }
+
+  @media (min-width: 640px) {
+    .masonry {
+      columns: 2;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .masonry {
+      columns: 3;
+    }
+  }
+
+  .v-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .v-grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 800px) {
+    .v-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Lightbox */
+  .lb {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(8, 9, 10, 0.97);
+    color: var(--white);
+  }
+
+  .lb[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .lb::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  .lb img {
+    max-width: min(92vw, 1600px);
+    max-height: 80dvh;
+    object-fit: contain;
+  }
+
+  .lb-caption {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    width: min(90vw, 40rem);
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 0.925rem;
+    color: var(--muted-inv);
+  }
+
+  .lb-btn {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--line-inv);
+    border-radius: 50%;
+    background: rgba(12, 13, 15, 0.6);
+    color: var(--white);
+    cursor: pointer;
+  }
+
+  .lb-btn:hover {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .lb-btn :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .lb-btn :global(.flip) {
+    transform: scaleX(-1);
+  }
+
+  .lb-close {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .lb-prev,
+  .lb-next {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .lb-prev {
+    left: 1rem;
+  }
+
+  .lb-next {
+    right: 1rem;
+  }
+
+  @media (max-width: 640px) {
+    .lb-prev,
+    .lb-next {
+      top: auto;
+      bottom: 4.5rem;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lb]');
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-lb-index]')];
+  if (dialog && triggers.length) {
+    const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-lb-caption]')!;
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      current = (i + triggers.length) % triggers.length;
+      const t = triggers[current];
+      img.src = t.dataset.lbSrc!;
+      img.alt = t.dataset.lbAlt!;
+      caption.textContent = `${t.dataset.lbAlt} — ${current + 1} / ${triggers.length}`;
+    };
+
+    triggers.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        opener = t;
+        show(i);
+        dialog.showModal();
+      }),
+    );
+    dialog.querySelector('[data-lb-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll<HTMLButtonElement>('[data-lb-step]').forEach((b) =>
+      b.addEventListener('click', () => show(current + Number(b.dataset.lbStep))),
+    );
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'ArrowLeft') show(current - 1);
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>

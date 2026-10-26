@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { site } from '../data/site';
+---
+
+<Base
+  title="Contact și Programări — Detailing Maniacs București"
+  description="Programează-te la Detailing Maniacs, Strada Violetelor, Sector 6, București. Telefon 0738 368 842, WhatsApp sau formular online."
+>
+  <ContactSection title="Programează-te sau cere o ofertă." headingLevel="h1" />
+
+  <section class="section--tight company" aria-labelledby="company-title">
+    <div class="wrap">
+      <h2 id="company-title" class="h3">Date firmă</h2>
+      <dl class="company-dl">
+        <div><dt>Societate</dt><dd>{site.company.legalName}</dd></div>
+        <div><dt>CUI</dt><dd class="num">{site.company.cui}</dd></div>
+        <div><dt>Nr. Reg. Com.</dt><dd class="num">{site.company.regCom}</dd></div>
+        <div><dt>Adresă</dt><dd>{site.address.full}</dd></div>
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .company {
+    border-top: 1px solid var(--line);
+  }
+
+  .company-dl {
+    display: grid;
+    gap: 1.25rem 2rem;
+    margin-top: 1.5rem;
+  }
+
+  .company-dl dt {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .company-dl dd {
+    margin: 0.15rem 0 0;
+    font-weight: 500;
+  }
+
+  @media (min-width: 800px) {
+    .company-dl {
+      grid-template-columns: repeat(4, auto);
+      justify-content: start;
+      gap: 2rem 4rem;
+    }
+  }
+</style>

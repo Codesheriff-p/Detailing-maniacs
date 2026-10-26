@@ -1,0 +1,500 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { services, formatPrice, type ImageKey } from '../data/services';
+import { photo } from '../lib/images';
+
+// Offers are derived from the `promo` fields in services.ts — removing a promo removes it here too.
+const imageFor: Record<string, { key: ImageKey; alt: string }> = {
+  'detailing-interior-auto-bucuresti': { key: 'detailing-interior-usa', alt: 'Detailer curățând fața interioară a ușii unui Porsche' },
+  'polish-auto-profesional-bucuresti': { key: 'atelier-polish-porsche', alt: 'Polish pe un Porsche 911 argintiu în atelierul Detailing Maniacs' },
+};
+
+const offers = services
+  .filter((s) => s.packages?.promo)
+  .map((s) => {
+    const { promo, sizes, levels } = s.packages!;
+    const eligible = promo!.levels.map((l) => sizes[0].prices[l]);
+    const from = Math.min(...eligible);
+    const allLevels = promo!.levels.length === levels.length;
+    return {
+      slug: s.slug,
+      name: s.navLabel,
+      percent: promo!.percent,
+      scope: allLevels ? 'La toate pachetele' : `La pachetele ${levels[promo!.levels[0]]}–${levels[promo!.levels.at(-1)!].replace('Level ', '')}`,
+      from,
+      now: Math.round(from * (1 - promo!.percent / 100)),
+      image: imageFor[s.slug] ?? { key: s.image, alt: s.imageAlt },
+    };
+  });
+---
+
+{
+  offers.length > 0 && (
+    <dialog class="promo dark" data-promo aria-labelledby="promo-title">
+      <div class="promo-media" aria-hidden="true">
+        {offers.map((o, i) => (
+          <Image
+            src={photo(o.image.key)}
+            alt=""
+            widths={[480, 800]}
+            sizes="360px"
+            loading="lazy"
+            class:list={['promo-img', i === 0 && 'is-active']}
+            data-promo-img={i}
+          />
+        ))}
+        <span class="promo-stamp">Ofertă de sezon</span>
+      </div>
+
+      <div class="promo-body">
+        <button type="button" class="promo-close" data-promo-close>
+          <Icon name="close" />
+          <span class="sr-only">Închide oferta</span>
+        </button>
+
+        <p class="promo-eyebrow">Detailing Maniacs · Sector 6</p>
+        <h2 id="promo-title" class="promo-title" tabindex="-1" autofocus>Reduceri active în atelier</h2>
+        <p class="promo-lead">Prețurile de mai jos includ deja reducerea. Prețul final se confirmă după inspecția mașinii.</p>
+
+        <ul class="promo-offers">
+          {offers.map((o, i) => (
+            <li>
+              <a href={`/${o.slug}/#preturi`} class="offer" data-promo-offer={i}>
+                <span class="offer-thumb">
+                  <Image src={photo(o.image.key)} alt="" widths={[160]} sizes="64px" loading="lazy" />
+                </span>
+                <span class="offer-pct num">
+                  <span class="offer-minus">−</span>{o.percent}<span class="offer-sign">%</span>
+                </span>
+                <span class="offer-text">
+                  <span class="offer-name">{o.name}</span>
+                  <span class="offer-scope">{o.scope}</span>
+                  <span class="offer-price">
+                    de la <s class="num">{formatPrice(o.from)}</s> <span class="nowrap"><strong class="num">{formatPrice(o.now)} RON</strong> + TVA</span>
+                  </span>
+                </span>
+                <Icon name="arrow" class="offer-arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="promo-actions">
+          <a href="/contact/" class="btn">Programează-te <Icon name="arrow" /></a>
+          <button type="button" class="promo-later" data-promo-close>Nu acum</button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+<style>
+  .promo {
+    width: min(880px, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--line-inv);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+    color: var(--text-inv);
+    overflow: hidden;
+  }
+
+  .promo[open] {
+    display: grid;
+    grid-template-columns: 0.82fr 1.18fr;
+  }
+
+  .promo::backdrop {
+    background: rgba(6, 7, 8, 0.72);
+    backdrop-filter: blur(3px);
+  }
+
+  /* Photo panel — swaps to the offer being hovered or focused */
+  .promo-media {
+    position: relative;
+    min-height: 100%;
+    background: var(--ink-3);
+  }
+
+  .promo-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(12, 13, 15, 0.7), transparent 45%);
+  }
+
+  .promo-media :global(.promo-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 55% 50%;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+
+  .promo-media :global(.promo-img.is-active) {
+    opacity: 1;
+  }
+
+  .promo-stamp {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1;
+    padding: 0.35rem 0.6rem;
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-stretch: 108%;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .promo-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    overflow-y: auto;
+  }
+
+  .promo-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted-inv);
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .promo-close:hover {
+    color: var(--white);
+    border-color: var(--line-inv);
+  }
+
+  .promo-close :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .promo-eyebrow {
+    font-size: 0.825rem;
+    color: var(--muted-inv);
+  }
+
+  .promo-title {
+    outline: none;
+    margin-top: 0.5rem;
+    padding-right: 2.5rem;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-stretch: 110%;
+  }
+
+  .promo-lead {
+    margin-top: 0.75rem;
+    max-width: 30em;
+    font-size: 0.95rem;
+    color: var(--muted-inv);
+  }
+
+  .promo-offers {
+    list-style: none;
+    margin-top: 1.75rem;
+    border-top: 1px solid var(--line-inv);
+  }
+
+  .offer {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--line-inv);
+    text-decoration: none;
+  }
+
+  .offer-thumb {
+    display: none;
+  }
+
+  /* Signature: the discount set as a wide, heavy numeral */
+  .offer-pct {
+    display: flex;
+    align-items: flex-start;
+    min-width: 5.6rem;
+    font-size: clamp(2.75rem, 5vw, 3.5rem);
+    font-weight: 720;
+    font-stretch: 118%;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    color: var(--white);
+  }
+
+  .offer-minus {
+    color: var(--red);
+    margin-right: 0.04em;
+  }
+
+  .offer-sign {
+    margin-left: 0.05em;
+    font-size: 0.45em;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+    color: var(--muted-inv);
+  }
+
+  .offer-text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .offer-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 620;
+    font-stretch: 106%;
+    letter-spacing: -0.01em;
+  }
+
+  .offer-scope {
+    font-size: 0.875rem;
+    color: var(--muted-inv);
+  }
+
+  .offer-price {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--muted-inv);
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .offer-price s {
+    margin-inline: 0.15rem;
+    opacity: 0.7;
+  }
+
+  .offer-price strong {
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .offer :global(.offer-arrow) {
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--red);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .offer:hover .offer-name,
+  .offer:focus-visible .offer-name {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+
+  .offer:hover :global(.offer-arrow),
+  .offer:focus-visible :global(.offer-arrow) {
+    transform: translateX(4px);
+  }
+
+  .promo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .promo-later {
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    color: var(--muted-inv);
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .promo-later:hover {
+    color: var(--white);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .promo[open] {
+      animation: promo-in 0.45s var(--ease);
+    }
+    .promo[open]::backdrop {
+      animation: promo-fade 0.45s var(--ease);
+    }
+    @keyframes promo-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+    }
+    @keyframes promo-fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* Mobile: bottom sheet, photo panel replaced by thumbnails */
+  @media (max-width: 719px) {
+    .promo {
+      width: 100%;
+      max-height: 92dvh;
+      margin: auto 0 0;
+      border-width: 1px 0 0;
+    }
+
+    .promo[open] {
+      display: block;
+      overflow-y: auto;
+    }
+
+    .promo-media {
+      display: none;
+    }
+
+    .promo-body {
+      padding: 1.75rem var(--gutter) calc(1.5rem + env(safe-area-inset-bottom));
+      overflow: visible;
+    }
+
+    .promo-body::before {
+      content: '';
+      display: block;
+      width: 2.5rem;
+      height: 4px;
+      margin: -0.75rem auto 1.25rem;
+      border-radius: 2px;
+      background: var(--line-inv);
+    }
+
+    .offer {
+      grid-template-columns: auto auto 1fr;
+      gap: 0.9rem;
+    }
+
+    .offer-thumb {
+      display: block;
+      width: 3.5rem;
+      height: 3.5rem;
+      overflow: hidden;
+      background: var(--ink-3);
+    }
+
+    .offer-thumb :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .offer-pct {
+      min-width: 0;
+      font-size: 2.4rem;
+    }
+
+    .offer :global(.offer-arrow) {
+      display: none;
+    }
+
+    .promo-actions .btn {
+      flex: 1 1 auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes promo-in {
+        from {
+          transform: translateY(100%);
+        }
+      }
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-promo]');
+  const KEY = 'dm-promo-seen';
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+  const seenRecently = () => {
+    try {
+      return Date.now() - Number(localStorage.getItem(KEY) || 0) < WEEK;
+    } catch {
+      return false;
+    }
+  };
+  const remember = () => {
+    try {
+      localStorage.setItem(KEY, String(Date.now()));
+    } catch {
+      /* storage unavailable — modal may show again next visit */
+    }
+  };
+
+  // `?oferta` in the URL opens the offer immediately (handy for demos and links from social posts).
+  const forced = new URLSearchParams(location.search).has('oferta');
+  const skip = !dialog || (!forced && (location.pathname.startsWith('/contact') || seenRecently()));
+
+  if (dialog && !skip) {
+    let shown = false;
+    const open = () => {
+      if (shown || document.querySelector('dialog[open]') || document.documentElement.style.overflow === 'hidden') return;
+      shown = true;
+      remember();
+      dialog.showModal();
+      cleanup();
+    };
+    const onScroll = () => {
+      const depth = window.scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      if (depth > 0.4) open();
+    };
+    const timer = window.setTimeout(open, forced ? 300 : 8000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const cleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+
+    dialog.querySelectorAll('[data-promo-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    // Swap the photo to match the offer under the pointer / keyboard focus.
+    const imgs = dialog.querySelectorAll<HTMLElement>('[data-promo-img]');
+    dialog.querySelectorAll<HTMLElement>('[data-promo-offer]').forEach((offer) => {
+      const activate = () =>
+        imgs.forEach((img) => img.classList.toggle('is-active', img.dataset.promoImg === offer.dataset.promoOffer));
+      offer.addEventListener('mouseenter', activate);
+      offer.addEventListener('focus', activate);
+    });
+  }
+</script>

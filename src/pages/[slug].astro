@@ -1,0 +1,695 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PackageTable from '../components/PackageTable.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import VideoBlock from '../components/VideoBlock.astro';
+import { services, getService, categories, formatPrice, type Service } from '../data/services';
+import { site, whatsappLink } from '../data/site';
+import { photo } from '../lib/images';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+const category = categories[s.category];
+const related = s.related.map(getService).filter(Boolean) as Service[];
+const contactHref = `/contact/?serviciu=${s.slug}`;
+const waText = `Bună ziua! Aș dori detalii despre ${s.name.toLowerCase()}.`;
+const pageUrl = `${site.url}/${s.slug}/`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: s.name,
+    serviceType: s.name,
+    description: s.seo.description,
+    url: pageUrl,
+    areaServed: { '@type': 'City', name: 'București' },
+    provider: { '@id': `${site.url}/#business` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Acasă', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Servicii', item: `${site.url}/servicii/` },
+      { '@type': 'ListItem', position: 3, name: s.name, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: s.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<Base title={s.seo.title} description={s.seo.description} ogImage={photo(s.image)} jsonLd={jsonLd}>
+  <!-- HERO -->
+  <section class="sv-hero dark">
+    <div class="sv-hero-grid">
+      <div class="sv-hero-text wrap-left">
+        <nav aria-label="Breadcrumb" class="crumbs">
+          <ol>
+            <li><a href="/">Acasă</a></li>
+            <li><a href="/servicii/">Servicii</a></li>
+            <li><span aria-current="page">{s.navLabel}</span></li>
+          </ol>
+        </nav>
+        <p class="eyebrow">{category.label}</p>
+        <h1 class="h1">{s.name}</h1>
+        <p class="lead">{s.intro[0]}</p>
+
+        <dl class="sv-specs">
+          <div>
+            <dt>{s.price?.label ?? 'Preț'}</dt>
+            <dd>
+              {
+                s.price ? (
+                  <>
+                    {!s.price.label && <span class="sv-from">de la </span>}
+                    <span class="num sv-amount">{formatPrice(s.price.from)} RON</span>
+                    {s.price.vat && <span class="sv-from"> + TVA</span>}
+                  </>
+                ) : (
+                  <span class="sv-amount sv-amount--text">Deviz după evaluare</span>
+                )
+              }
+            </dd>
+          </div>
+          {
+            s.duration && (
+              <div>
+                <dt>Durată</dt>
+                <dd class="sv-duration">{s.duration}</dd>
+              </div>
+            )
+          }
+        </dl>
+
+        <div class="sv-actions">
+          <a href={contactHref} class="btn">Programează-te <Icon name="arrow" /></a>
+          <a href={whatsappLink(waText)} class="btn btn--ghost" target="_blank" rel="noopener"><Icon name="whatsapp" /> Întreabă pe WhatsApp</a>
+        </div>
+      </div>
+      <div class="sv-hero-media media">
+        <Image
+          src={photo(s.image)}
+          alt={s.imageAlt}
+          widths={[640, 1000, 1400, 1800]}
+          sizes="(min-width: 1000px) 50vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAILS -->
+  <section class="section sv-body">
+    <div class="wrap sv-body-grid">
+      <aside class="sv-aside">
+        <p class="eyebrow">Pe scurt</p>
+        <p class="sv-summary">{s.summary}</p>
+        <nav class="sv-toc" aria-label="Pe această pagină">
+          <ul>
+            {s.sections.map((sec, i) => <li><a href={`#sectiune-${i + 1}`}>{sec.title}</a></li>)}
+            {(s.packages || s.priceList || s.priceNote) && <li><a href="#preturi">Prețuri</a></li>}
+            <li><a href="#intrebari">Întrebări frecvente</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="sv-content">
+        {
+          s.intro.slice(1).map((p) => (
+            <p class="sv-intro" data-reveal>
+              {p}
+            </p>
+          ))
+        }
+
+        {
+          s.sections.map((sec, i) => (
+            <section class="sv-section" id={`sectiune-${i + 1}`} aria-labelledby={`sectiune-${i + 1}-titlu`} data-reveal>
+              <h2 id={`sectiune-${i + 1}-titlu`} class="h3 sv-h2">
+                {sec.title}
+              </h2>
+              {sec.kind === 'list' && (
+                <ul class="sv-list">
+                  {sec.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+              {sec.kind === 'steps' && (
+                <ol class="sv-steps">
+                  {sec.items.map((step, si) => (
+                    <li>
+                      <span class="num sv-step-n">{String(si + 1).padStart(2, '0')}</span>
+                      <div>
+                        <h3 class="sv-step-t">{step.t}</h3>
+                        <p class="muted">{step.d}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {sec.kind === 'text' && (
+                <div class="prose muted">
+                  {sec.body.map((b) => (
+                    <p>{b}</p>
+                  ))}
+                </div>
+              )}
+            </section>
+          ))
+        }
+
+        {
+          (s.gallery || s.video) && (
+            <div class="sv-media-row" data-reveal>
+              {s.video && <VideoBlock src={s.video.src} poster={s.gallery?.[0]?.image ?? s.video.poster} label={s.video.label} />}
+              {!s.video &&
+                s.gallery?.map((g) => (
+                  <figure class="media sv-gimg">
+                    <Image src={photo(g.image)} alt={g.alt} widths={[500, 900]} sizes="(min-width: 1000px) 30vw, 100vw" loading="lazy" />
+                  </figure>
+                ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICES -->
+  {
+    (s.packages || s.priceList || s.priceNote || s.extras) && (
+      <section class="section paper-2 sv-prices" id="preturi" aria-labelledby="preturi-titlu">
+        <div class="wrap">
+          <div class="sv-prices-head" data-reveal>
+            <div>
+              <p class="eyebrow">Prețuri</p>
+              <h2 id="preturi-titlu" class="h2">{s.packages?.title ?? `Preț ${s.name.toLowerCase()}`}</h2>
+            </div>
+            {s.packages && <p class="muted">Selectează dimensiunea mașinii. Prețul final se confirmă după inspecție, înainte de începerea lucrării.</p>}
+          </div>
+
+          {s.packages && <PackageTable packages={s.packages} vat={s.price?.vat ?? true} id={`pachete-${s.slug}`} />}
+
+          {s.priceList && (
+            <ul class="price-list">
+              {s.priceList.map((p) => (
+                <li>
+                  <span class="pl-label">{p.label}</span>
+                  <span class="pl-price">
+                    <span class="num">{formatPrice(p.price)} RON</span>
+                    {p.vat && <span class="muted"> + TVA</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {s.extras && (
+            <div class="extras">
+              <h3 class="h3">Opțiuni suplimentare</h3>
+              <ul class="price-list">
+                {s.extras.map((x) => (
+                  <li>
+                    <span class="pl-label">
+                      {x.label}
+                      {x.note && <span class="pl-note">{x.note}</span>}
+                    </span>
+                    <span class="pl-price">
+                      <span class="num">{formatPrice(x.price)} RON</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {s.priceNote && <p class="sv-price-note">{s.priceNote}</p>}
+
+          <div class="sv-price-cta">
+            <a href={contactHref} class="btn">Programează-te <Icon name="arrow" /></a>
+            <a href={site.contact.phoneHref} class="btn btn--ghost"><Icon name="phone" /> {site.contact.phoneDisplay}</a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- FAQ -->
+  <section class="section sv-faq" id="intrebari" aria-labelledby="faq-titlu">
+    <div class="wrap sv-faq-grid">
+      <div>
+        <p class="eyebrow">Întrebări frecvente</p>
+        <h2 id="faq-titlu" class="h2">Ce ne întreabă clienții despre {s.navLabel.toLowerCase()}</h2>
+      </div>
+      <Faq items={s.faq} />
+    </div>
+  </section>
+
+  <!-- RELATED -->
+  <section class="section--tight dark related" aria-labelledby="related-titlu">
+    <div class="wrap">
+      <h2 id="related-titlu" class="h3 related-title">Servicii care merg împreună</h2>
+      <ul class="related-list">
+        {
+          related.map((r) => (
+            <li>
+              <a href={`/${r.slug}/`} class="related-item">
+                <span class="h3">{r.name}</span>
+                <span class="muted">{r.summary}</span>
+                <Icon name="arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand service={s.slug} image={s.image === 'atelier-polish-porsche' ? 'curatare-jante' : 'atelier-polish-porsche'} />
+</Base>
+
+<style>
+  /* HERO */
+  .sv-hero {
+    padding-top: 0;
+  }
+
+  .sv-hero-grid {
+    display: grid;
+  }
+
+  .sv-hero-text {
+    padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter) clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .sv-hero-text h1 {
+    max-width: 14ch;
+  }
+
+  .sv-hero-text .lead {
+    margin-top: 1.25rem;
+    max-width: 36em;
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    margin-bottom: 2rem;
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--muted-inv);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.6rem;
+    opacity: 0.5;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--white);
+    text-decoration: underline;
+  }
+
+  .crumbs [aria-current] {
+    color: var(--text-inv);
+  }
+
+  .sv-specs {
+    display: grid;
+    gap: 1.25rem;
+    margin: 2rem 0;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--line-inv);
+  }
+
+  .sv-specs dt {
+    font-size: 0.85rem;
+    color: var(--muted-inv);
+  }
+
+  .sv-specs dd {
+    margin: 0.2rem 0 0;
+  }
+
+  .sv-amount {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    font-weight: 620;
+    font-stretch: 104%;
+    letter-spacing: -0.02em;
+  }
+
+  .sv-amount--text {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+  }
+
+  .sv-from {
+    color: var(--muted-inv);
+  }
+
+  .sv-duration {
+    max-width: 26em;
+    font-size: 0.975rem;
+  }
+
+  .sv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .sv-hero-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  @media (min-width: 640px) {
+    .sv-specs {
+      grid-template-columns: auto 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .sv-hero-grid {
+      grid-template-columns: 1fr 1fr;
+      min-height: min(88svh, 860px);
+    }
+    .sv-hero-text {
+      align-self: center;
+      padding-left: max(var(--gutter), calc((100vw - var(--wrap)) / 2));
+      padding-right: clamp(2rem, 4vw, 4rem);
+      padding-top: clamp(3rem, 6vw, 5rem);
+    }
+    .sv-hero-media {
+      aspect-ratio: auto;
+      height: 100%;
+    }
+  }
+
+  /* BODY */
+  .sv-body-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .sv-summary {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    font-weight: 560;
+    font-stretch: 106%;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    max-width: 20em;
+  }
+
+  .sv-toc {
+    display: none;
+  }
+
+  .sv-toc ul {
+    list-style: none;
+    margin-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .sv-toc a {
+    display: block;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.95rem;
+    text-decoration: none;
+    color: var(--muted);
+  }
+
+  .sv-toc a:hover {
+    color: var(--text);
+  }
+
+  .sv-intro {
+    font-size: 1.125rem;
+    max-width: 38em;
+  }
+
+  .sv-section {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .sv-section:first-child {
+    margin-top: 0;
+  }
+
+  .sv-h2 {
+    margin-bottom: 1.25rem;
+  }
+
+  .sv-list {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .sv-list li {
+    position: relative;
+    padding: 0.85rem 0 0.85rem 1.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sv-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.55em;
+    width: 0.8rem;
+    height: 2px;
+    background: var(--red);
+  }
+
+  .sv-steps {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .sv-steps li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 0.75rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sv-step-n {
+    padding-top: 0.15rem;
+    font-weight: 600;
+    color: var(--red-ink);
+  }
+
+  .sv-step-t {
+    margin-bottom: 0.25rem;
+    font-size: 1.0625rem;
+    font-stretch: 105%;
+    letter-spacing: -0.01em;
+  }
+
+  .sv-media-row {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .sv-gimg {
+    margin: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  @media (min-width: 1000px) {
+    .sv-body-grid {
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 6rem;
+    }
+    .sv-aside {
+      position: sticky;
+      top: calc(var(--header-h) + 2.5rem);
+      align-self: start;
+    }
+    .sv-toc {
+      display: block;
+    }
+    .sv-media-row:has(.sv-gimg + .sv-gimg) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* PRICES */
+  .sv-prices-head {
+    display: grid;
+    gap: 1rem 4rem;
+    align-items: end;
+    margin-bottom: 2.5rem;
+  }
+
+  .sv-prices-head p {
+    max-width: 30em;
+  }
+
+  .price-list {
+    list-style: none;
+    border-top: 1px solid var(--line);
+    max-width: 56rem;
+  }
+
+  .price-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pl-label {
+    display: grid;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-stretch: 105%;
+  }
+
+  .pl-note {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .pl-price .num {
+    font-size: 1.5rem;
+    font-weight: 620;
+  }
+
+  .extras {
+    margin-top: 3rem;
+  }
+
+  .extras h3 {
+    margin-bottom: 1rem;
+  }
+
+  .sv-price-note {
+    max-width: 48em;
+    margin-top: 1.75rem;
+    color: var(--muted);
+  }
+
+  .sv-price-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .sv-prices-head {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* FAQ */
+  .sv-faq-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .sv-faq-grid h2 {
+    max-width: 16ch;
+  }
+
+  @media (min-width: 1000px) {
+    .sv-faq-grid {
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 6rem;
+    }
+  }
+
+  /* RELATED */
+  .related-title {
+    margin-bottom: 1.5rem;
+    color: var(--muted-inv);
+    font-size: 1rem;
+    font-weight: 500;
+    font-family: var(--font-body);
+    letter-spacing: 0;
+  }
+
+  .related-list {
+    list-style: none;
+    display: grid;
+    border-top: 1px solid var(--line-inv);
+  }
+
+  .related-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1.5rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--line-inv);
+    text-decoration: none;
+  }
+
+  .related-item .muted {
+    grid-column: 1;
+    font-size: 0.95rem;
+  }
+
+  .related-item :global(svg) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--red);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .related-item:hover :global(svg) {
+    transform: translateX(4px);
+  }
+
+  .related-item:hover .h3 {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 900px) {
+    .related-list {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 2.5rem;
+    }
+  }
+</style>
